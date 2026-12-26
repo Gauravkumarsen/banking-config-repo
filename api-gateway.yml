@@ -1,0 +1,27 @@
+server.port=8080
+spring.application.name=api-gateway
+spring.profile.active= dev
+spring.security.oauth2.resourceserver.jwt.issuer-uri = http://localhost:8081/auth-service
+spring.data.redis.host = localhost:6371
+
+spring.cloud.gateway.default-filters[0].name=RequestRateLimiter
+spring.cloud.gateway.default-filters[0].args.redis-rate-limiter.replenishRate=5
+spring.cloud.gateway.default-filters[0].args.redis-rate-limiter.burstCapacity=10
+
+spring.cloud.gateway.routes[0].id=account-service
+spring.cloud.gateway.routes[0].uri=lb://ACCOUNT-SERVICE
+spring.cloud.gateway.routes[0].predicates[0]=Path=/api/account/**
+spring.cloud.gateway.routes[0].filters[0]=StripPrefix=1
+
+spring.cloud.gateway.routes[1].id=transaction-service
+spring.cloud.gateway.routes[1].uri= lb:/TRANSACTION-SERVICE
+spring.cloud.gateway.routes[1].predicates[0]=Path=/api/transaction/**
+spring.cloud.gateway.routes[1].filters[0]=StripePrefix=1
+spring.cloud.gateway.routes[1].filters[1].name=CircuitBreaker
+spring.cloud.gateway.routes[1].filters[2].args.name=transactionCB
+
+eureka.client.service-url.defualtzone = http://localhost:8761/eureks
+
+management.endpoints.web.exposure.include[0]=health
+management.endpoints.web.exposure.include[1]=info
+management.endpoints.wes.exposure.include[2]=prometheus
